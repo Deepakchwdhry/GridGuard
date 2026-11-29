@@ -21,6 +21,18 @@ async def lifespan(app: FastAPI):
     from app.utils.migrate import add_missing_columns
     add_missing_columns(engine, Base)
     logger.info("✅ Database tables created/verified")
+    if settings.auto_seed:
+        from app.models.user import User
+        from app.database import SessionLocal
+        _db = SessionLocal()
+        try:
+            empty = _db.query(User).first() is None
+        finally:
+            _db.close()
+        if empty:
+            logger.info("🌱 Empty database – seeding demo data")
+            from app.utils.seed import seed
+            seed()
     yield
     logger.info("🛑 GridGuard API shutting down")
 

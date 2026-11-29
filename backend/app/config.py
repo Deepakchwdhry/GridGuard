@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     backend_port: int = 8000
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
     electricity_rate_per_kwh: float = 8.5  # ₹ per kWh
+    auto_seed: bool = False  # seed demo users on startup if DB is empty (for hosted demo)
 
     # ── Notification Providers ──────────────────────────────
     # Fast2SMS (Indian SMS, free tier) → https://fast2sms.com
@@ -40,6 +41,13 @@ class Settings(BaseSettings):
     alert_cooldown_minutes: int = 60           # min gap between repeat wastage alerts/calls per device
     high_usage_min_history_days: int = 3       # need this many past days to compare
     high_usage_min_kwh: float = 1.0            # ignore tiny absolute usage
+
+    @property
+    def sqlalchemy_url(self) -> str:
+        # Render/Neon hand out postgres:// URLs; SQLAlchemy 2 needs postgresql://
+        if self.database_url.startswith("postgres://"):
+            return self.database_url.replace("postgres://", "postgresql://", 1)
+        return self.database_url
 
     @property
     def cors_origins_list(self) -> list[str]:
