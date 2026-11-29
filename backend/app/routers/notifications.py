@@ -9,7 +9,7 @@ from typing import Optional
 from app.database import get_db
 from app.models.notification_settings import NotificationSettings
 from app.utils.security import get_current_active_user
-from app.services.notification_service import send_notification, build_spike_message
+from app.services.notification_service import send_notification, build_spike_message, send_telegram
 
 router = APIRouter(prefix="/api/notifications", tags=["notifications"])
 
@@ -110,6 +110,17 @@ async def send_test_notification(
 ):
     """Send a test notification to verify credentials are working."""
     ns = get_or_create_settings(current_user.id, db)
+
+    # Telegram (free) – used when explicitly chosen, or by "auto" when no phone is set
+    if payload.channel == "telegram" or (
+        payload.channel == "auto" and ns.telegram_chat_id and not (ns.phone_number or ns.whatsapp_number)
+    ):
+        if not ns.telegram_chat_id:
+            raise HTTPException(status_code=400, detail="No Telegram chat ID saved. Add it above and press Save first.")
+        text = "✅ GridGuard test: Telegram alerts are working! You'll get wastage alerts here."
+        ok = await send_telegram(ns.telegram_chat_id, text)
+        return {"success": ok, "channel": "telegram", "phone": ns.telegram_chat_id,
+                "results": {"telegram": ok}, "message_preview": text}
 
     # Pick the right phone number for the channel
     if payload.channel == "whatsapp":

@@ -56,7 +56,7 @@ export const NotificationSettings: React.FC = () => {
   const [loading, setLoading]   = useState(true);
   const [testResult, setTestResult] = useState<null | { success: boolean; message: string }>(null);
   const [testing, setTesting]   = useState(false);
-  const [testChannel, setTestChannel] = useState<'auto'|'sms'|'whatsapp'>('auto');
+  const [testChannel, setTestChannel] = useState<'auto'|'sms'|'whatsapp'|'telegram'>('auto');
 
   useEffect(() => {
     notificationsApi.getSettings()
@@ -85,7 +85,7 @@ export const NotificationSettings: React.FC = () => {
       setTestResult({
         success: res.success,
         message: res.success
-          ? `✅ Message sent! Check your ${testChannel === 'whatsapp' ? 'WhatsApp' : testChannel === 'sms' ? 'SMS' : 'phone'}.`
+          ? `✅ Message sent! Check your ${testChannel === 'whatsapp' ? 'WhatsApp' : testChannel === 'sms' ? 'SMS' : testChannel === 'telegram' ? 'Telegram' : 'phone / Telegram'}.`
           : `❌ Failed. Check your API keys in backend/.env\n${JSON.stringify(res.results)}`,
       });
     } catch (e: unknown) {
@@ -400,10 +400,11 @@ export const NotificationSettings: React.FC = () => {
           <div className="relative flex-1">
             <select
               value={testChannel}
-              onChange={e => setTestChannel(e.target.value as 'auto'|'sms'|'whatsapp')}
+              onChange={e => setTestChannel(e.target.value as 'auto'|'sms'|'whatsapp'|'telegram')}
               className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none appearance-none"
             >
               <option value="auto" className="bg-slate-800">Auto</option>
+              <option value="telegram" className="bg-slate-800">Telegram (free)</option>
               <option value="whatsapp" className="bg-slate-800">WhatsApp</option>
               <option value="sms" className="bg-slate-800">SMS</option>
             </select>
