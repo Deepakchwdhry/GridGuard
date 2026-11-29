@@ -64,6 +64,9 @@ export const SimulationPage: React.FC = () => {
   const alerted = useRef<Set<string>>(new Set());
   const smartRef = useRef(smart);
   smartRef.current = smart;
+  const roomsRef = useRef(rooms);
+  roomsRef.current = rooms;
+  const [scenario, setScenario] = useState<string | null>(null);
 
   const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
 
@@ -76,10 +79,10 @@ export const SimulationPage: React.FC = () => {
       let actual = 0, baseline = 0;
       const events: { msg: string; kind: 'warn' | 'ok' }[] = [];
 
-      setRooms(prev => prev.map(r => {
+      const next = roomsRef.current.map(r => {
         const w = roomWatts({ ...r, cut: false });
         const idleLoad = r.appliances.filter(a => a.on && !a.always).reduce((s, a) => s + a.watts, 0);
-        let emptyMin = r.occupied ? 0 : r.emptyMin + dMin;
+        const emptyMin = r.occupied ? 0 : r.emptyMin + dMin;
         let cut = r.occupied ? false : r.cut;
         if (!r.occupied && idleLoad >= MIN_WASTE_W && emptyMin >= WASTE_AFTER_MIN && !alerted.current.has(r.id)) {
           alerted.current.add(r.id);
@@ -87,10 +90,16 @@ export const SimulationPage: React.FC = () => {
           if (smartRef.current) { cut = true; events.push({ kind: 'ok', msg: `Smart Saver cut power in ${r.name}` }); }
         }
         if (r.occupied) alerted.current.delete(r.id);
+        // Smart Saver turned on later: also cut rooms that are already flagged
+        if (smartRef.current && !r.occupied && alerted.current.has(r.id) && !cut) {
+          cut = true; events.push({ kind: 'ok', msg: `Smart Saver cut power in ${r.name}` });
+        }
         baseline += w;
         actual += cut ? roomWatts({ ...r, cut: true }) : w;
         return { ...r, emptyMin, cut };
-      }));
+      });
+      roomsRef.current = next;
+      setRooms(next);
 
       setKwh(k => ({ actual: k.actual + actual / 1000 * (dMin / 60), baseline: k.baseline + baseline / 1000 * (dMin / 60) }));
       setSeries(s => [...s, { t: '', actual: Math.round(actual), baseline: Math.round(baseline) }].slice(-90));
@@ -113,7 +122,7 @@ export const SimulationPage: React.FC = () => {
     r.appliances.some(a => a.on && !a.always)), [rooms]);
 
   const patch = (rid: string, fn: (r: Room) => Room) => setRooms(rs => rs.map(r => (r.id === rid ? fn(r) : r)));
-  const reset = () => { setRooms(makeRooms()); setSeries([]); setKwh({ actual: 0, baseline: 0 }); setLog([]); setSimMin(18 * 60); alerted.current.clear(); };
+  const reset = () => { setRooms(makeRooms()); setSeries([]); setKwh({ actual: 0, baseline: 0 }); setLog([]); setSimMin(18 * 60); alerted.current.clear(); setScenario(null); };
 
   return (
     <div className="space-y-6 animate-fade-in-up">
@@ -137,16 +146,16 @@ export const SimulationPage: React.FC = () => {
           <FastForward size={14} className="text-slate-400 ml-2" />
           {[[1, '1×'], [60, '1m/s'], [300, '5m/s'], [900, '15m/s']].map(([v, l]) => (
             <button key={v} onClick={() => setSpeed(v as number)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium ${speed === v ? 'bg-cyan-500 text-white' : 'text-slate-300 hover:bg-white/10'}`}>{l}</button>
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all active:scale-95 ${speed === v ? 'bg-cyan-500 text-white shadow-[0_0_14px_rgba(6,182,212,0.7)]' : 'text-slate-300 hover:bg-white/10'}`}>{l}</button>
           ))}
         </div>
         <button onClick={() => setSmart(s => !s)}
-          className={`px-4 py-2 rounded-xl text-sm font-semibold border flex items-center gap-2 transition-all ${smart ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-white/5 border-white/10 text-slate-300'}`}>
+          className={`px-4 py-2 rounded-xl text-sm font-semibold border flex items-center gap-2 transition-all active:scale-95 ${smart ? 'bg-emerald-500 border-emerald-300 text-white shadow-[0_0_20px_rgba(16,185,129,0.7)]' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'}`}>
           <ShieldCheck size={16} /> Smart Saver: {smart ? 'ON' : 'OFF'}
         </button>
         {Object.entries(SCENARIOS).map(([k, s]) => (
-          <button key={k} onClick={() => { setRooms(s.apply); alerted.current.clear(); }}
-            className="px-3 py-2 rounded-xl text-xs bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10">{s.label}</button>
+          <button key={k} onClick={() => { setRooms(s.apply); alerted.current.clear(); setScenario(k); }}
+            className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all active:scale-95 ${scenario === k ? 'bg-violet-500 border-violet-300 text-white shadow-[0_0_16px_rgba(139,92,246,0.6)]' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'}`}>{s.label}</button>
         ))}
       </div>
 
