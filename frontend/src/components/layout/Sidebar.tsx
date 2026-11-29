@@ -25,6 +25,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Alerts', to: '/alerts', icon: <AlertTriangle size={18} /> },
   { label: 'Buildings', to: '/buildings', icon: <Building2 size={18} />, plans: ['enterprise'] },
   { label: 'Recommendations', to: '/recommendations', icon: <Lightbulb size={18} /> },
+  { label: 'Notifications', to: '/notifications', icon: <Bell size={18} /> },
   { label: 'Settings', to: '/settings', icon: <Settings size={18} /> },
 ];
 
