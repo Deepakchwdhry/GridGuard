@@ -1,3 +1,4 @@
+from app.utils.types import UTCDateTime
 from sqlalchemy import Column, String, Integer, Float, Boolean, DateTime, ForeignKey, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -18,8 +19,8 @@ class Alert(Base):
     value = Column(Float, nullable=True)      # The metric value that triggered the alert
     threshold = Column(Float, nullable=True)  # The threshold that was exceeded
     is_resolved = Column(Boolean, default=False)
-    resolved_at = Column(DateTime(timezone=True), nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    resolved_at = Column(UTCDateTime(), nullable=True)
+    created_at = Column(UTCDateTime(), server_default=func.now())
 
     # Relationships
     user = relationship("User", back_populates="alerts")

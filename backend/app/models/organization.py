@@ -1,3 +1,4 @@
+from app.utils.types import UTCDateTime
 from sqlalchemy import Column, String, Integer, Float, Boolean, DateTime, ForeignKey, Text, JSON
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -15,7 +16,7 @@ class Organization(Base):
     max_devices = Column(Integer, default=1000)
     monthly_fee = Column(Float, default=0.0)
     is_active = Column(Boolean, default=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(UTCDateTime(), server_default=func.now())
 
     # Relationships
     users = relationship("User", back_populates="organization")

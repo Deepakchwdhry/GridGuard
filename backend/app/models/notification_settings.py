@@ -1,3 +1,4 @@
+from app.utils.types import UTCDateTime
 """
 NotificationSettings model - stores per-user notification preferences
 """
@@ -51,8 +52,8 @@ class NotificationSettings(Base):
     preferred_channel   = Column(String(20), default="both")  # auto | sms | whatsapp | both
 
     # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    created_at = Column(UTCDateTime(), server_default=func.now())
+    updated_at = Column(UTCDateTime(), onupdate=func.now())
 
     # Relationship
     user = relationship("User", back_populates="notification_settings")

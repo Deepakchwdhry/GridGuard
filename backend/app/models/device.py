@@ -1,3 +1,4 @@
+from app.utils.types import UTCDateTime
 from sqlalchemy import Column, String, Integer, Float, Boolean, DateTime, ForeignKey, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -16,10 +17,10 @@ class Device(Base):
     location = Column(String, nullable=True)  # floor, room, zone
     api_key = Column(String, unique=True, index=True, nullable=False)
     is_online = Column(Boolean, default=False)
-    last_seen = Column(DateTime(timezone=True), nullable=True)
+    last_seen = Column(UTCDateTime(), nullable=True)
     firmware_version = Column(String, nullable=True)
     is_active = Column(Boolean, default=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(UTCDateTime(), server_default=func.now())
 
     # Relationships
     owner = relationship("User", back_populates="devices")

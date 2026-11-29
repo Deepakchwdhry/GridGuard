@@ -1,3 +1,4 @@
+from app.utils.types import UTCDateTime
 from sqlalchemy import Column, String, Integer, Float, Boolean, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -10,7 +11,7 @@ class Reading(Base):
     id = Column(Integer, primary_key=True, index=True)
     device_id = Column(Integer, ForeignKey("devices.id"), nullable=False)
     sensor_id = Column(Integer, ForeignKey("sensors.id"), nullable=True)
-    timestamp = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    timestamp = Column(UTCDateTime(), server_default=func.now(), index=True)
     
     # Electrical measurements
     watts = Column(Float, default=0.0)        # Instantaneous power in Watts

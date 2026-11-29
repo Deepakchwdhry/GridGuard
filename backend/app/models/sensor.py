@@ -1,3 +1,4 @@
+from app.utils.types import UTCDateTime
 from sqlalchemy import Column, String, Integer, Float, Boolean, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -14,7 +15,7 @@ class Sensor(Base):
     label = Column(String, nullable=False)  # e.g. "Main Feed", "AC Channel"
     sensor_type = Column(String, default="current")  # current, presence, voltage
     is_active = Column(Boolean, default=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(UTCDateTime(), server_default=func.now())
 
     # Relationships
     device = relationship("Device", back_populates="sensors")
