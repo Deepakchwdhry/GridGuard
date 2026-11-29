@@ -45,9 +45,11 @@ class Settings(BaseSettings):
     @property
     def sqlalchemy_url(self) -> str:
         # Render/Neon hand out postgres:// URLs; SQLAlchemy 2 needs postgresql://
-        if self.database_url.startswith("postgres://"):
-            return self.database_url.replace("postgres://", "postgresql://", 1)
-        return self.database_url
+        url = self.database_url
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg2://" + url[len(prefix):]
+        return url
 
     @property
     def cors_origins_list(self) -> list[str]:
